@@ -1,0 +1,2 @@
+- 在服务选项里面先确定 SQL server　的本地服务是开启的。
+－在开始兰搜索　打开SQL Server 配置管理器，找到SQL SERVER 网络配置，确定TCP/IP启用，并且查看启动的端口，

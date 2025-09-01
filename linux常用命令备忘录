@@ -1,0 +1,99 @@
+sudo find / -name "libfribidi.*" 2>/dev/null  查找对应的库位置lib + 库名称
+
+uname -a 查看当前系统信息
+
+df -h  查看磁盘大小
+
+ps -ef | grep "进程名称" 查看指定进程名称和 pid 号
+
+kill $(ps -ef | grep 'AutoServer' | grep -v grep | awk '{print $2}')  结束指定进程 AutoServer
+
+新版linux 停止开机启动程序 sudo systemctl stop AutoVersion.service 
+新版linux 继续开机启动程序 sudo systemctl start AutoVersion.service
+
+nmap -sn 192.168.1.0/24  监测当前1网段下所有在用的ip地址
+
+linux 系统查看定时器触发进程的一些指令
+编辑 etc/systemd/system/AutoVersion.server
+编辑 etc/systemd/system/AutoVersion.timer
+
+sudo systemctl daemon-reload 刷新 AutoVersion.timer
+sudo systemctl restart AutoVersion.timer 重新启动 AutoVersion.timer
+sudo systemctl enable AutoVersion.timer
+sudo systemctl stop AutoVersion.timer 停止 
+sudo systemctl disable AutoVersion.timer 开启禁用
+systemctl list-timers AutoVersion.timer 验证下次触发时间状态
+
+
+
+sudo journalctl -xeu rc-local.service 查看rc.local 服务执行程序的一些日志情况
+
+systemd 服务可以替代rc.local
+sudo vim /etc/systemd/system/auto-server.service
+
+[Unit]
+Description=AutoServer Service
+After=network.target network-online.target  # 等待网络完全就绪
+Wants=network-online.target  # 明确依赖网络在线
+
+[Service]
+ExecStart=/usr/local/AutoServer
+WorkingDirectory=/usr/local
+#Restart=always
+#RestartSec=5
+ExecStartPre=/bin/sleep 5
+StandardOutput=journal
+StandardError=journal
+
+# 网络启动并不代表dns  、本地加密库(freetds需要依赖)等等这些都启动好了。所以需要强检测，
+# 在程序代码里面也添加重试策略 这样结合起来就会大概率避免数据库连接失败的问题
+# 确保 DNS 解析可用（替换为你的 SQL Server 域名/IP）
+ExecStartPre=/bin/sh -c 'until nslookup sql-server-hostname >/dev/null 2>&1; do echo "Waiting for DNS..."; sleep 1; done'
+# 确保 TDS 端口的 TCP 连接可建立（即使服务端在线，也可能被防火墙临时拦截）
+ExecStartPre=/bin/sh -c 'until nc -z -w5 sql-server-ip 1433; do echo "Waiting for SQL Server port..."; sleep 1; done'
+# 进一步用 FreeTDS 自带工具验证应用层连接（关键！）
+ExecStartPre=/bin/sh -c 'until tsql -H sql-server-ip -p 1433 -U your-username -P your-password -q "SELECT 1" >/dev/null 2>&1; do echo "Waiting for TDS handshake..."; sleep 1; done'
+[Install]
+WantedBy=multi-user.target
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now auto-server.service
+
+
+可以通过下面看服务的相关日志和启动状态
+
+sudo systemctl status auto-server.service
+
+# 查看服务的所有历史日志
+sudo journalctl -u auto-server.service
+
+# 查看最近的错误日志（带时间戳和详细上下文）
+sudo journalctl -u auto-server.service -o cat -b | grep -i "error\|fail\|fatal"
+
+# 实时跟踪日志（用于调试启动过程）
+sudo journalctl -u auto-server.service -f
+
+
+cat /etc/issue 查看系统版本文件
+
+
+vi /etc/network/interfaces
+#修改对应的网络接口名称为静态分配，这里以网线接口eth1 为例
+# Wired or wireless interfaces
+#auto eth0
+#iface eth0 inet dhcp
+auto eth1
+iface eth1 inet static
+    address 192.168.70.170
+    netmask 255.255.255.0
+    gateway 192.168.70.1
+    
+#老旧嵌入式系统静态ip分配一种可能得方式
+#停止connman 服务，这个服务会干扰 /etc/network/interfaces 的静态ip分配
+#下列命令是修改connman的状态为 停止，否则系统每次自动开机会启动这些服务
+mv /etc/rc2.d/S05connman /etc/rc2.d/K05connman
+mv /etc/rc3.d/S05connman /etc/rc3.d/K05connman
+mv /etc/rc4.d/S05connman /etc/rc4.d/K05connman
+mv /etc/rc5.d/S05connman /etc/rc5.d/K05connman
+
+/etc/init.d/connman stop 停止掉服务

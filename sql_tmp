@@ -1,0 +1,94 @@
+30.197
+SELECT pdt_type_ID,name,VerName  
+  FROM [chip_st].[dbo].[tb_type]  where   status='E'   order by [chip_st].[dbo].[tb_type].create_time desc
+
+
+SELECT * FROM [chip_st].[dbo].[tb_type]  where   status='E'  and create_time >= '2025-03-01 00:00:00'  order by [chip_st].[dbo].[tb_type].create_time desc
+
+SELECT * FROM [chip_st].[dbo].[tb_type]  where   status='E'  order by [chip_st].[dbo].[tb_type].create_time desc
+
+20.38 
+INSERT INTO auto_mes..[mes_split_mocta2]       ([split_date],[erp_mocta_class],[erp_mocta_id],[row_no],[pdt_name],[board_no],[board_index],[board_qn],[board_rows],[row_qn],[erp_pdt_id],[dev_type],[pdt_ver],              [chip_sn1],[chip_sn2],[chip_sn3],[chip_sn4],[chip_sn5],[chip_sn6],[chip_sn7],[chip_sn8],[chip_sn9],[chip_sn10],    [mark1],[mark2],[mark3],[mark4],[mark5],[mark6],[mark7],[mark8],[mark9],[mark10],[make_status],[pdt_type])
+VALUES  ('20250411','5103','25031100001',3,'C6130BS104V2M',1,0,50,5,10,'A82200A00243','903KL',
+'V1.C60','/V1.C60/903KL/001;','/V1.C60/903KL/002;','/V1.C60/903KL/003;','/V1.C60/903KL/004;',
+'/V1.C60/903KL/005;','/V1.C60/903KL/006;','/V1.C60/903KL/007;','/V1.C60/903KL/008;','/V1.C60/903KL/009;',
+'/V1.C60/903KL/010;','03KLJ5','03KLJ5','03KLJ5','03KLJ5','03KLJ5','03KLJ5','03KLJ5','03KLJ5','03KLJ5','03KLJ5',1,'903XLBK')
+
+--20250414
+SELECT pdt_type,pdt_ver,dev_type,update_time, split_date,erp_mocta_id,pdt_name, erp_pdt_id, row_no, make_status FROM [auto_mes].[dbo].[mes_split_mocta2] where split_date>='20250430' order by row_no 
+SELECT * FROM [auto_mes].[dbo].[mes_split_mocta2] where split_date>='20250806' and erp_mocta_id = '25080500001' and make_status between 3 and 4 order by row_no -- and erp_mocta_id = '25041500001' order by row_no
+
+select * from [auto_mes].[dbo].[mes_split_mocta2] where erp_mocta_id like '250429000%' and make_status = 1
+
+
+UPDATE auto_mes.dbo.mes_split_mocta2 SET make_time=getdate(), make_status=10 WHERE erp_mocta_id like '250429000%' and make_status = 1 
+-- make_status = 10 and board_no = 2 
+
+
+
+update [auto_mes].[dbo].[mes_split_mocta2] set make_status = 1, work_rfid = null, makeng_qn = 0, result1=0,result2=0,result3=0, result4=0,result5=0,result6=0,result7=0,result8=0,result9=0,result10=0  where make_status  between 3 and 4  and split_date='20250806' and erp_mocta_id = '25080500001'
+
+
+
+delete FROM [auto_mes].[dbo].[mes_split_mocta2] where split_date>='20250721' and erp_mocta_id = '25072100001'
+
+SELECT *FROM [auto_mes].[dbo].[mes_split_mocta2]  order by split_date desc
+
+20.30
+
+select * from AUTOA where TA035 >= '20250722'
+
+select COUNT(*) FROM(select TD013, TD026 from AutoBase..AUTOD where TD031='1' AND TD032='1' group by TD013, TD026) AS tableMA
+
+SELECT * from  AutoBase..AUTOD where TD026='203030739' and TD031='1' and TD032='1'
+
+update AUTOA set TA038 = '20250506' where TA035 >= '20250506' and TA002 = 25043000011
+
+
+select count(*) from(select DISTINCT TD003,TD038 from AutoBase..AUTOD where TD031 = '1' and TD032 = '1') AS CNT
+select * from AUTOB where  TB004 = 'A82200A00011' and TB012 = 'T7414**V1.CB**7414Y CB**7414'
+
+-- select count(*) from(select DISTINCT TD003,TD038 from AutoBase..AUTOD where TD031 = '1' and TD032 = '1') AS CNT
+
+-- select *  from AutoBase..AUTOD where TD038 = 20250506 and TD031 = '1' and TD032 = '4'
+
+ update  AutoBase..AUTOD set TD032 = '5'  where TD031 = '1' and TD032 = '4' and TD038 = 20250506
+
+select * from AUTOG where TG002 >= '20250506'
+
+select * from AUTOF where TF002 >= '20250506'
+
+select * from AUTOA where TA035 >= '20250521'
+--delete  from AUTOA where TA035 >= '20250527' and TA002 = 25052600011
+
+select * from AUTOD where TD039 >= '20250519' 
+--delete from AUTOD where TD039 >= '20250527'   and TD002 = 25052600011
+
+ select * from AUTOK where TF004 = '20250513'
+
+
+select ab.[TB001], ab.[TB002], ab.[TB003], ab.[TB009], ab.[TB015], ab.[TB016], ab.[TB018],  
+ab.[TB019], ab.[TB020], ab.[TB021], ab.[TB022], ab.[TB023], ab.[TB010], ab.[TB011], ab.[TB012],    
+ab.[TB013], ab.[TB014], ab.[TB025] from AutoBase..[AUTOB] ab where CONCAT(RTRIM(ab.TB004), ab.TB005, ab.TB006) 
+IN ('A82200A00011C2210S102V2FT220XLC美洲**V1.C7**2202L C7**2202L') 
+ORDER BY     CASE CONCAT(RTRIM(ab.TB004), ab.TB005, ab.TB006)  
+WHEN 'A82200A00011C2210S102V2FT220XLC美洲**V1.C7**2202L C7**2202L' THEN 1   
+ELSE 999999     
+END
+
+20.30
+AUTOI 插入新数据
+INSERT INTO AUTOI (TI001, TI002,TI003, TI004,TI005, TI006,TI011, TI012,TI013)
+VALUES ('A81200A00738', 'C4600S166V2H(B111111)', 'C4600S0_50', 'C4600S166V2H',10000, 'Y', 50, 5, 10)
+
+20.38 序列号规则
+SELECT top(1) SUBSTRING(pdt_sn_rule, CHARINDEX(';', pdt_sn_rule)+1, LEN(pdt_sn_rule)) 
+FROM chip_st.dbo.tb_devtype_info_wr10 
+WHERE pdt_ver_name='V1.C57' AND pdt_type_in='581BKXXL'  order by update_time 
+
+20.144 订单状态修改
+SELECT * FROM ws_work_orders WHERE AA001 = 5103 AND AA002 = 25080500001
+
+UPDATE ws_work_orders SET AutoLine = '0' WHERE AA001 = 5103 AND AA002 = 25080500001
+
+
